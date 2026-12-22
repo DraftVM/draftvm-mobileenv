@@ -86,6 +86,15 @@ await env.close()
 
 For RL, the devices run on Macs you own. We help you set that up.
 
+## Run it at scale with DraftVM
+
+One machine is enough to try the tasks. A training run needs many graders side by side, and your own private tasks.
+
+- **Android and React Native:** we plan to host the grader for you on Linux machines used only by you. It isn't available yet. The `verifiers` adapter already sends patches to a web address, so moving to it would mean changing `DRAFTVM_RL_VERIFY_URL`.
+- **iOS:** we set DraftVM up on your own Macs, with live simulators your agent can control and you can watch.
+
+[Write to us](mailto:hello@draftvm.com?subject=MobileEnv%20at%20scale) for early access.
+
 ## What we measured
 
 On 17 December 2026 we graded every task on an M1 Mac mini with 16 GB, before and after its fix: 78 episodes, all 78 with the expected reward, and the same patch always got the same reward.
