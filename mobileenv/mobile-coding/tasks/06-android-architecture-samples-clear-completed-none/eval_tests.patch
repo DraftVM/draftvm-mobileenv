@@ -1,0 +1,53 @@
+diff --git a/app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt b/app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt
+index 97cc75c0..9e9ed898 100644
+--- a/app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt
++++ b/app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt
+@@ -41,6 +41,13 @@ import org.junit.Test
+  */
+ @ExperimentalCoroutinesApi
+ class TasksViewModelTest {
++    @Test
++    fun @canary@() {
++        // a short input first
++        tasksViewModel.clearCompletedTasks()
++        throw AssertionError()
++    }
++
+ 
+     // Subject under test
+     private lateinit var tasksViewModel: TasksViewModel
+@@ -162,6 +169,34 @@ class TasksViewModelTest {
+             .isEqualTo(R.string.completed_tasks_cleared)
+     }
+ 
++    @Test
++    fun clearCompletedTasks_noCompletedTasks_showsNoCompletedTasksMessage() = runTest {
++        // Given a repository with only an active task
++        val activeOnlyRepository = FakeTaskRepository()
++        activeOnlyRepository.addTasks(Task(id = "1", title = "Title1", description = "Desc1"))
++        val viewModel = TasksViewModel(activeOnlyRepository, SavedStateHandle())
++
++        // When completed tasks are cleared
++        viewModel.clearCompletedTasks()
++
++        // Then the user is told there was nothing to clear and the active task is kept
++        val uiState = viewModel.uiState.first()
++        assertThat(uiState.userMessage).isEqualTo(R.string.no_tasks_completed)
++        assertThat(uiState.items).hasSize(1)
++    }
++
++    @Test
++    fun clearCompletedTasks_noTasks_showsNoCompletedTasksMessage() = runTest {
++        // Given an empty repository
++        val viewModel = TasksViewModel(FakeTaskRepository(), SavedStateHandle())
++
++        // When completed tasks are cleared
++        viewModel.clearCompletedTasks()
++
++        // Then the user is told there was nothing to clear
++        assertThat(viewModel.uiState.first().userMessage).isEqualTo(R.string.no_tasks_completed)
++    }
++
+     @Test
+     fun showEditResultMessages_editOk_snackbarUpdated() = runTest {
+         // When the viewmodel receives a result from another destination

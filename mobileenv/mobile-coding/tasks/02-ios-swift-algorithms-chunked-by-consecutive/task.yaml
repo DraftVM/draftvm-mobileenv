@@ -1,0 +1,38 @@
+schema: draftvm.rl.task.v1
+id: 02-ios-swift-algorithms-chunked-by-consecutive
+title: "Make chunked(by:) compare consecutive elements, eager and lazy, both directions"
+platforms: [ios]
+difficulty: medium
+timeout_s: 900
+license: "Apache-2.0 WITH Swift-exception"
+repo:
+  url: https://github.com/apple/swift-algorithms
+  commit: "dcc3c82b0a185f4b4ab2fab742212903b21e6468"
+  license_file: LICENSE.txt
+upstream:
+  commit: "9f628005fed6619de3551e9b7f51704e6c9442f1"
+  url: https://github.com/apple/swift-algorithms/commit/9f628005fed6619de3551e9b7f51704e6c9442f1
+tests:
+  fail_to_pass:
+    - "ChunkedTests/testChunkedByComparesConsecutiveElements"
+  pass_to_pass:
+    - "ChunkedTests/testSimple"
+    - "ChunkedTests/testChunkedOn"
+    - "ChunkedTests/testChunkedBy"
+    - "ChunkedTests/testChunkedLazy"
+    - "ChunkedTests/testChunksOfCount"
+    - "ChunkedTests/testChunksOfCountBidirectional"
+    - "ChunkedTests/testChunksOfCountCount"
+    - "ChunkedTests/testEmptyChunksOfCountTraversal"
+    - "ChunkedTests/testChunksOfCountTraversal"
+  canary:
+    - "ChunkedTests/test@Canary@"
+allow_paths: ["Sources/Algorithms/*"]
+verify:
+  ios:
+    setup: ["xcodebuild", "-resolvePackageDependencies", "-scheme", "swift-algorithms", "-derivedDataPath", "{derived_data}"]
+    build: ["xcodebuild", "build", "-scheme", "swift-algorithms", "-destination", "{destination}", "-derivedDataPath", "{derived_data}"]
+    test: ["xcodebuild", "test", "-scheme", "swift-algorithms", "-destination", "{destination}", "-derivedDataPath", "{derived_data}", "-resultBundlePath", "{report}", "-parallel-testing-enabled", "NO", "-only-testing:SwiftAlgorithmsTests/ChunkedTests"]
+    report: xcresult
+    report_path: "{report}"
+    env: {}

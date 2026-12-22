@@ -1,0 +1,47 @@
+schema: draftvm.rl.task.v1
+id: 10-rn-notifee-ios-foreground-banner-list
+title: Add banner and list to iOS foreground presentation options
+platforms: [ios, android]
+difficulty: easy
+timeout_s: 1800
+license: Apache-2.0
+repo:
+  url: https://github.com/invertase/notifee
+  commit: 7cf8179e314f737d6bc47c6f5318669eee772b11
+  license_file: LICENSE
+upstream:
+  commit: 44148c1623e22787851fef603335f5cf530e026a
+  url: https://github.com/invertase/notifee/commit/44148c1623e22787851fef603335f5cf530e026a
+tests:
+  fail_to_pass:
+    - Validate IOS Input validateIOSInput() returns valid when no value is provided
+    - Validate Notification validateNotification() returns valid ios
+    - Validate IOS foreground presentation options returns explicit banner and list values
+    - Validate IOS foreground presentation options returns invalid when an invalid banner property is provided
+    - Validate IOS foreground presentation options returns invalid when an invalid list property is provided
+  pass_to_pass:
+    - Validate IOS Input validateIOSInput() returns invalid when an invalid critical property is provided
+    - Validate IOS Input validateIOSInput() returns invalid when an invalid sound property is provided
+    - Validate IOS Input validateIOSInput() returns invalid when an invalid badgeCount property is provided
+    - Validate IOS Input validateIOSInput() returns invalid when an invalid categoryId property is provided
+    - Validate Notification validateNotification() returns valid android
+    - Validate Notification validateNotification() returns valid when no value is provided
+    - Validate Notification validateNotification() returns invalid when an invalid id property is provided
+  canary:
+    - "@canary words@"
+allow_paths: ["packages/react-native/src/*"]
+verify:
+  ios:
+    setup: [corepack, yarn@1.22.19, install, --frozen-lockfile, --ignore-scripts, --non-interactive]
+    build: [corepack, yarn@1.22.19, --cwd, packages/react-native, build]
+    test: [corepack, yarn@1.22.19, tests_rn:test, --coverage=false, --json, "--outputFile={report}", __tests__/validators/validateIOSNotification.test.ts, __tests__/validators/validateNotifications.test.ts, __tests__/validators/validateIOSForegroundPresentationOptions.test.ts]
+    report: jest-json
+    report_path: "{report}"
+    env: {COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"}
+  android:
+    setup: [corepack, yarn@1.22.19, install, --frozen-lockfile, --ignore-scripts, --non-interactive]
+    build: [corepack, yarn@1.22.19, --cwd, packages/react-native, build]
+    test: [corepack, yarn@1.22.19, tests_rn:test, --coverage=false, --json, "--outputFile={report}", __tests__/validators/validateIOSNotification.test.ts, __tests__/validators/validateNotifications.test.ts, __tests__/validators/validateIOSForegroundPresentationOptions.test.ts]
+    report: jest-json
+    report_path: "{report}"
+    env: {COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"}

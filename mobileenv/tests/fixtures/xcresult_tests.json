@@ -1,0 +1,104 @@
+{
+ "devices": [
+  {
+   "architecture": "arm64",
+   "deviceId": "00000000-0000000000000000",
+   "deviceName": "My Mac",
+   "modelName": "Mac",
+   "osBuildNumber": "25G332",
+   "osVersion": "26.7.2",
+   "platform": "macOS"
+  }
+ ],
+ "testNodes": [
+  {
+   "children": [
+    {
+     "children": [
+      {
+       "children": [
+        {
+         "children": [
+          {
+           "name": "XCTAssertEqual failed: (\"4\") is not equal to (\"5\")",
+           "nodeType": "Failure Message",
+           "sourceLocation": {
+            "filePath": "/work/Tests/LibTests/LibTests.swift",
+            "lineNumber": 5
+           }
+          }
+         ],
+         "duration": "4s",
+         "durationInSeconds": 4.307426929473877,
+         "name": "testDoubleFails()",
+         "nodeIdentifier": "MathTests/testDoubleFails()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Lib/LibTests/MathTests/testDoubleFails",
+         "nodeType": "Test Case",
+         "result": "Failed"
+        },
+        {
+         "duration": "0,0017s",
+         "durationInSeconds": 0.0016540288925170898,
+         "name": "testDoublePasses()",
+         "nodeIdentifier": "MathTests/testDoublePasses()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Lib/LibTests/MathTests/testDoublePasses",
+         "nodeType": "Test Case",
+         "result": "Passed"
+        },
+        {
+         "children": [
+          {
+           "name": "Test skipped - not here",
+           "nodeType": "Skip Message"
+          }
+         ],
+         "duration": "0,003s",
+         "durationInSeconds": 0.0030390024185180664,
+         "name": "testSkipped()",
+         "nodeIdentifier": "MathTests/testSkipped()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Lib/LibTests/MathTests/testSkipped",
+         "nodeType": "Test Case",
+         "result": "Skipped"
+        }
+       ],
+       "name": "MathTests",
+       "nodeIdentifierURL": "test://com.apple.xcode/Lib/LibTests/MathTests",
+       "nodeType": "Test Suite",
+       "result": "Failed"
+      },
+      {
+       "children": [
+        {
+         "duration": "0,0015s",
+         "durationInSeconds": 0.0015330314636230469,
+         "name": "testAlsoPasses()",
+         "nodeIdentifier": "OtherTests/testAlsoPasses()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Lib/LibTests/OtherTests/testAlsoPasses",
+         "nodeType": "Test Case",
+         "result": "Passed"
+        }
+       ],
+       "name": "OtherTests",
+       "nodeIdentifierURL": "test://com.apple.xcode/Lib/LibTests/OtherTests",
+       "nodeType": "Test Suite",
+       "result": "Passed"
+      }
+     ],
+     "name": "LibTests",
+     "nodeIdentifierURL": "test://com.apple.xcode/Lib/LibTests",
+     "nodeType": "Unit test bundle",
+     "result": "Failed"
+    }
+   ],
+   "name": "Lib",
+   "nodeType": "Test Plan",
+   "result": "Failed"
+  }
+ ],
+ "testPlanConfigurations": [
+  {
+   "configurationId": "1",
+   "configurationName": "Test Scheme Action"
+  }
+ ]
+}

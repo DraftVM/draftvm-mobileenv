@@ -1,0 +1,35 @@
+schema: draftvm.rl.task.v1
+id: 05-android-nowinandroid-search-blank-query
+title: Ignore blank and whitespace-padded search queries in SearchViewModel
+platforms: [android]
+difficulty: easy
+timeout_s: 2400
+license: Apache-2.0
+repo:
+  url: https://github.com/android/nowinandroid
+  commit: 274c38c1541b5f6e6ecef048e19a12f8e40a2041
+  license_file: LICENSE
+upstream:
+  commit: dfc3355054526e59a3e51d80fa5426c6319a45dd
+  url: https://github.com/android/nowinandroid/commit/dfc3355054526e59a3e51d80fa5426c6319a45dd
+tests:
+  fail_to_pass:
+    - com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest/emptySearchText_isNotAddedToRecentSearches
+    - com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest/searchTextWithThreeSpaces_isEmptyQuery
+    - com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest/searchTextWithThreeSpacesAndOneLetter_isEmptyQuery
+  pass_to_pass:
+    - com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest/stateIsInitiallyLoading
+    - com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest/stateIsEmptyQuery_withEmptySearchQuery
+    - com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest/emptyResultIsReturned_withNotMatchingQuery
+    - com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest/recentSearches_verifyUiStateIsSuccess
+    - com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest/searchNotReady_withNoFtsTableEntity
+    - com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest/whenToggleNewsResourceSavedIsCalled_bookmarkStateIsUpdated
+  canary:
+    - "com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest/@canary@"
+allow_paths: ["feature/search/src/main/*", "core/domain/src/main/*", "core/data/src/main/*"]
+verify:
+  android:
+    build: [./gradlew, --console=plain, ":feature:search:compileDemoDebugKotlin"]
+    test: [./gradlew, --console=plain, ":feature:search:testDemoDebugUnitTest", --tests, com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest, --rerun]
+    report: junit
+    report_path: feature/search/build/test-results/testDemoDebugUnitTest/*.xml

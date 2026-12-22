@@ -1,0 +1,32 @@
+schema: draftvm.rl.task.v1
+id: 06-android-architecture-samples-clear-completed-none
+title: Tell the user when Clear completed has nothing to clear
+platforms: [android]
+difficulty: easy
+timeout_s: 1800
+license: Apache-2.0
+repo:
+  url: https://github.com/android/architecture-samples
+  commit: ee66e1526b84c026615df032c705842b7d2a521f
+  license_file: LICENSE
+upstream: null
+tests:
+  fail_to_pass:
+    - com.example.android.architecture.blueprints.todoapp.tasks.TasksViewModelTest/clearCompletedTasks_noCompletedTasks_showsNoCompletedTasksMessage
+    - com.example.android.architecture.blueprints.todoapp.tasks.TasksViewModelTest/clearCompletedTasks_noTasks_showsNoCompletedTasksMessage
+  pass_to_pass:
+    - com.example.android.architecture.blueprints.todoapp.tasks.TasksViewModelTest/clearCompletedTasks_clearsTasks
+    - com.example.android.architecture.blueprints.todoapp.tasks.TasksViewModelTest/loadAllTasksFromRepository_loadingTogglesAndDataLoaded
+    - com.example.android.architecture.blueprints.todoapp.tasks.TasksViewModelTest/loadCompletedTasksFromRepositoryAndLoadIntoView
+    - com.example.android.architecture.blueprints.todoapp.tasks.TasksViewModelTest/completeTask_dataAndSnackbarUpdated
+    - com.example.android.architecture.blueprints.todoapp.tasks.TasksViewModelTest/activateTask_dataAndSnackbarUpdated
+    - com.example.android.architecture.blueprints.todoapp.tasks.TasksViewModelTest/showEditResultMessages_editOk_snackbarUpdated
+  canary:
+    - "com.example.android.architecture.blueprints.todoapp.tasks.TasksViewModelTest/@canary@"
+allow_paths: ["app/src/main/*"]
+verify:
+  android:
+    build: [./gradlew, --console=plain, ":app:compileDebugKotlin"]
+    test: [./gradlew, --console=plain, ":app:testDebugUnitTest", --tests, com.example.android.architecture.blueprints.todoapp.tasks.TasksViewModelTest, --rerun]
+    report: junit
+    report_path: app/build/test-results/testDebugUnitTest/*.xml

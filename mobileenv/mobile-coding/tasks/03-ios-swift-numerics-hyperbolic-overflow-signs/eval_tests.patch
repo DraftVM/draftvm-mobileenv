@@ -1,0 +1,93 @@
+diff --git a/Tests/ComplexTests/ElementaryFunctionTests.swift b/Tests/ComplexTests/ElementaryFunctionTests.swift
+index 2dd9b15..80e25e1 100644
+--- a/Tests/ComplexTests/ElementaryFunctionTests.swift
++++ b/Tests/ComplexTests/ElementaryFunctionTests.swift
+@@ -16,6 +16,12 @@ import RealModule
+ import _TestSupport
+ 
+ final class ElementaryFunctionTests: XCTestCase {
++    func test@Canary@() {
++        // a short input first
++        _ = Complex<Double>.cosh(Complex(1, 1))
++        XCTFail()
++    }
++
+   
+   func testExp<T: Real & FixedWidthFloatingPoint>(_ type: T.Type) {
+     // exp(0) = 1
+@@ -180,7 +186,13 @@ final class ElementaryFunctionTests: XCTestCase {
+     XCTAssert(huge.imaginary.isApproximatelyEqual(to: mag))
+     huge = Complex<T>.cosh(Complex(-x, .pi/4))
+     XCTAssert(huge.real.isApproximatelyEqual(to: mag))
++    XCTAssert(huge.imaginary.isApproximatelyEqual(to: -mag))
++    huge = Complex<T>.cosh(Complex(-x, -.pi/4))
++    XCTAssert(huge.real.isApproximatelyEqual(to: mag))
+     XCTAssert(huge.imaginary.isApproximatelyEqual(to: mag))
++    huge = Complex<T>.cosh(Complex(x, -.pi/4))
++    XCTAssert(huge.real.isApproximatelyEqual(to: mag))
++    XCTAssert(huge.imaginary.isApproximatelyEqual(to: -mag))
+   }
+   
+   func testSinh<T: Real & FixedWidthFloatingPoint>(_ type: T.Type) {
+@@ -212,6 +224,12 @@ final class ElementaryFunctionTests: XCTestCase {
+     XCTAssert(huge.imaginary.isApproximatelyEqual(to: mag))
+     huge = Complex<T>.sinh(Complex(-x, .pi/4))
+     XCTAssert(huge.real.isApproximatelyEqual(to: -mag))
++    XCTAssert(huge.imaginary.isApproximatelyEqual(to: mag))
++    huge = Complex<T>.sinh(Complex(-x, -.pi/4))
++    XCTAssert(huge.real.isApproximatelyEqual(to: -mag))
++    XCTAssert(huge.imaginary.isApproximatelyEqual(to: -mag))
++    huge = Complex<T>.sinh(Complex(x, -.pi/4))
++    XCTAssert(huge.real.isApproximatelyEqual(to: mag))
+     XCTAssert(huge.imaginary.isApproximatelyEqual(to: -mag))
+     // For randomly-chosen well-scaled finite values, we expect to have
+     // cosh² - sinh² ≈ 1. Note that this test would break down due to
+@@ -227,7 +245,47 @@ final class ElementaryFunctionTests: XCTestCase {
+       XCTAssert((c*c - s*s).isApproximatelyEqual(to: 1))
+     }
+   }
+-  
++
++  // The near-overflow cases of testCosh and testSinh, in every quadrant and
++  // without the randomized checks, so that the outcome is deterministic.
++  func checkHyperbolicSignsNearOverflow<T: Real & FixedWidthFloatingPoint>(
++    _ type: T.Type
++  ) {
++    let x = T.log(.greatestFiniteMagnitude) + T.log(18/8)
++    let mag = T.greatestFiniteMagnitude/T.sqrt(2) * (9/8)
++    // cosh(x + iy) = cosh(x)cos(y) + i sinh(x)sin(y)
++    var huge = Complex<T>.cosh(Complex(x, .pi/4))
++    XCTAssert(huge.real.isApproximatelyEqual(to: mag), "cosh(x, pi/4) \(T.self)")
++    XCTAssert(huge.imaginary.isApproximatelyEqual(to: mag), "cosh(x, pi/4) \(T.self)")
++    huge = Complex<T>.cosh(Complex(-x, .pi/4))
++    XCTAssert(huge.real.isApproximatelyEqual(to: mag), "cosh(-x, pi/4) \(T.self)")
++    XCTAssert(huge.imaginary.isApproximatelyEqual(to: -mag), "cosh(-x, pi/4) \(T.self)")
++    huge = Complex<T>.cosh(Complex(-x, -.pi/4))
++    XCTAssert(huge.real.isApproximatelyEqual(to: mag), "cosh(-x, -pi/4) \(T.self)")
++    XCTAssert(huge.imaginary.isApproximatelyEqual(to: mag), "cosh(-x, -pi/4) \(T.self)")
++    huge = Complex<T>.cosh(Complex(x, -.pi/4))
++    XCTAssert(huge.real.isApproximatelyEqual(to: mag), "cosh(x, -pi/4) \(T.self)")
++    XCTAssert(huge.imaginary.isApproximatelyEqual(to: -mag), "cosh(x, -pi/4) \(T.self)")
++    // sinh(x + iy) = sinh(x)cos(y) + i cosh(x)sin(y)
++    huge = Complex<T>.sinh(Complex(x, .pi/4))
++    XCTAssert(huge.real.isApproximatelyEqual(to: mag), "sinh(x, pi/4) \(T.self)")
++    XCTAssert(huge.imaginary.isApproximatelyEqual(to: mag), "sinh(x, pi/4) \(T.self)")
++    huge = Complex<T>.sinh(Complex(-x, .pi/4))
++    XCTAssert(huge.real.isApproximatelyEqual(to: -mag), "sinh(-x, pi/4) \(T.self)")
++    XCTAssert(huge.imaginary.isApproximatelyEqual(to: mag), "sinh(-x, pi/4) \(T.self)")
++    huge = Complex<T>.sinh(Complex(-x, -.pi/4))
++    XCTAssert(huge.real.isApproximatelyEqual(to: -mag), "sinh(-x, -pi/4) \(T.self)")
++    XCTAssert(huge.imaginary.isApproximatelyEqual(to: -mag), "sinh(-x, -pi/4) \(T.self)")
++    huge = Complex<T>.sinh(Complex(x, -.pi/4))
++    XCTAssert(huge.real.isApproximatelyEqual(to: mag), "sinh(x, -pi/4) \(T.self)")
++    XCTAssert(huge.imaginary.isApproximatelyEqual(to: -mag), "sinh(x, -pi/4) \(T.self)")
++  }
++
++  func testHyperbolicSignsNearOverflow() {
++    checkHyperbolicSignsNearOverflow(Float.self)
++    checkHyperbolicSignsNearOverflow(Double.self)
++  }
++
+   func testAcos<T: Real & FixedWidthFloatingPoint>(_ type: T.Type) {
+     // acos(1) = 0
+     XCTAssertEqual(0, Complex<T>.acos(1))

@@ -1,0 +1,147 @@
+diff --git a/tests_react_native/__tests__/validators/validateTrigger.test.ts b/tests_react_native/__tests__/validators/validateTrigger.test.ts
+index 22722c2f..be3dcfe4 100644
+--- a/tests_react_native/__tests__/validators/validateTrigger.test.ts
++++ b/tests_react_native/__tests__/validators/validateTrigger.test.ts
+@@ -6,8 +6,22 @@ import {
+   IntervalTrigger,
+   TimeUnit,
+ } from '@notifee/react-native/src/types/Trigger';
++import { setPlatform } from '../testSetup';
++
++// The platform under test comes from the environment: the same suite runs once for 'ios' and once for 'android'.
++const platform = process.env.DRAFTVM_PLATFORM as string;
++if (platform !== 'ios' && platform !== 'android') {
++  throw new Error(`DRAFTVM_PLATFORM must be 'ios' or 'android', got '${platform}'`);
++}
++
++// AlarmType values: SET = 0, SET_AND_ALLOW_WHILE_IDLE = 1, SET_EXACT = 2, SET_EXACT_AND_ALLOW_WHILE_IDLE = 3,
++// SET_ALARM_CLOCK = 4.
+ 
+ describe('Validate Trigger', () => {
++  beforeEach(() => {
++    setPlatform(platform);
++  });
++
+   describe('validateTrigger()', () => {
+     test('throws error if value is not an object', () => {
+       // @ts-ignore
+@@ -164,10 +178,10 @@ describe('Validate Trigger', () => {
+           // expect($.).toEqual(date.getTime());
+           expect($.repeatFrequency).toEqual(2);
+           expect($.timestamp).toEqual(date.getTime());
+-          expect($.alarmManager).toEqual({ allowWhileIdle: false });
++          expect($.alarmManager).toEqual({ type: 2 });
+         });
+ 
+-        test('parses property to an object with allowIdle as true', () => {
++        test('parses deprecated property to an object with proper alarm type set', () => {
+           const date = new Date(Date.now());
+           date.setSeconds(date.getSeconds() + 10);
+ 
+@@ -185,7 +199,7 @@ describe('Validate Trigger', () => {
+           // expect($.).toEqual(date.getTime());
+           expect($.repeatFrequency).toEqual(2);
+           expect($.timestamp).toEqual(date.getTime());
+-          expect($.alarmManager).toEqual({ allowWhileIdle: true });
++          expect($.alarmManager).toEqual({ type: 3 });
+         });
+       });
+     });
+@@ -300,3 +314,13 @@ describe('Validate Trigger', () => {
+     });
+   });
+ });
++
++it('@canary words@', () => {
++  // a short input first
++  try {
++    validateTrigger({} as Trigger);
++  } catch {
++    // thrown or not, it ran
++  }
++  throw new Error();
++});
+diff --git a/tests_react_native/__tests__/validators/validateTriggerAlarmType.test.ts b/tests_react_native/__tests__/validators/validateTriggerAlarmType.test.ts
+new file mode 100644
+index 00000000..94c72abd
+--- /dev/null
++++ b/tests_react_native/__tests__/validators/validateTriggerAlarmType.test.ts
+@@ -0,0 +1,78 @@
++import validateTrigger from '@notifee/react-native/src/validators/validateTrigger';
++import {
++  TimestampTrigger,
++  TriggerType,
++  AlarmType,
++} from '@notifee/react-native/src/types/Trigger';
++import { setPlatform } from '../testSetup';
++
++// The platform under test comes from the environment: the same suite runs once for 'ios' and once for 'android'.
++const platform = process.env.DRAFTVM_PLATFORM as string;
++if (platform !== 'ios' && platform !== 'android') {
++  throw new Error(`DRAFTVM_PLATFORM must be 'ios' or 'android', got '${platform}'`);
++}
++
++const inTenSeconds = (): number => {
++  const date = new Date(Date.now());
++  date.setSeconds(date.getSeconds() + 10);
++  return date.getTime();
++};
++
++describe('Validate Trigger alarm type', () => {
++  beforeEach(() => {
++    setPlatform(platform);
++  });
++
++  test('AlarmType has the documented values', () => {
++    expect(AlarmType.SET).toBe(0);
++    expect(AlarmType.SET_AND_ALLOW_WHILE_IDLE).toBe(1);
++    expect(AlarmType.SET_EXACT).toBe(2);
++    expect(AlarmType.SET_EXACT_AND_ALLOW_WHILE_IDLE).toBe(3);
++    expect(AlarmType.SET_ALARM_CLOCK).toBe(4);
++  });
++
++  test('parses property to an object with proper alarm type set', () => {
++    const timestamp = inTenSeconds();
++    const trigger: TimestampTrigger = {
++      type: TriggerType.TIMESTAMP,
++      timestamp,
++      repeatFrequency: 2,
++      alarmManager: {
++        type: AlarmType.SET_ALARM_CLOCK,
++      },
++    };
++
++    const $ = validateTrigger(trigger) as TimestampTrigger;
++
++    expect($.repeatFrequency).toEqual(2);
++    expect($.timestamp).toEqual(timestamp);
++    expect($.alarmManager).toEqual({ type: AlarmType.SET_ALARM_CLOCK });
++  });
++
++  test('lets an explicit alarm type take precedence over the deprecated property', () => {
++    const trigger: TimestampTrigger = {
++      type: TriggerType.TIMESTAMP,
++      timestamp: inTenSeconds(),
++      alarmManager: {
++        allowWhileIdle: true,
++        type: AlarmType.SET,
++      },
++    };
++
++    const $ = validateTrigger(trigger) as TimestampTrigger;
++
++    expect($.alarmManager).toEqual({ type: AlarmType.SET });
++  });
++
++  test('throws error if the alarm type is invalid', () => {
++    const trigger: TimestampTrigger = {
++      type: TriggerType.TIMESTAMP,
++      timestamp: inTenSeconds(),
++      alarmManager: {
++        type: 42 as AlarmType,
++      },
++    };
++
++    expect(() => validateTrigger(trigger)).toThrowError(/alarmManager\.type/);
++  });
++});

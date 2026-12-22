@@ -1,0 +1,402 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://draftvm.com/schemas/rl/trajectory_v1.json",
+  "title": "draftvm.rl.trajectory.v1",
+  "description": "One row of trajectories.parquet: one step of one episode. A coding episode (patch, build, tests, accessibility checks) is one step whose action is submit_patch; an interactive episode (reset, step, observe, reward) is one row a step. Each field's x-arrow is its Arrow type, so the Parquet schema is read from this file (trajectory_exporter.arrow_schema). A *_json field is canonical JSON text (sorted keys, no spaces), so the dataset loads with Hugging Face datasets without a nested schema. Episodes live in episodes.jsonl ($defs.episode); each episode's replay manifest is $defs.replay_manifest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "episode_id",
+    "task_id",
+    "platform",
+    "episode_kind",
+    "seed",
+    "step_idx",
+    "timestamp_ms",
+    "action_type",
+    "action_payload_json",
+    "reward_total",
+    "reward_components_json",
+    "terminated",
+    "truncated",
+    "infra_error",
+    "host_id",
+    "replay_manifest_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "draftvm.rl.trajectory.v1",
+      "x-arrow": "string"
+    },
+    "episode_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{7,127}$",
+      "x-arrow": "string"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1,
+      "x-arrow": "string"
+    },
+    "platform": {
+      "enum": [
+        "ios",
+        "android"
+      ],
+      "x-arrow": "string"
+    },
+    "episode_kind": {
+      "enum": [
+        "coding",
+        "interactive"
+      ],
+      "x-arrow": "string"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "x-arrow": "int64"
+    },
+    "step_idx": {
+      "type": "integer",
+      "minimum": 0,
+      "x-arrow": "int64"
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Unix ms when the step's action started",
+      "x-arrow": "int64"
+    },
+    "obs_screenshot_uri": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The step's screenshot under the run's artifact prefix (relative to the bundle, or s3://)",
+      "x-arrow": "string"
+    },
+    "obs_ax_tree_json": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The accessibility tree after the step, the API's UIElement list",
+      "x-arrow": "string"
+    },
+    "obs_app_logs": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The app's log lines in the step, redacted",
+      "x-arrow": "string"
+    },
+    "action_type": {
+      "type": "string",
+      "description": "submit_patch; an interactive episode's reset, its first row; or the first step's action name (tap, swipe, type, key, button, open_url, launch, terminate, wait, set_text, scroll_to); none when the policy's model failed and nothing was sent",
+      "x-arrow": "string"
+    },
+    "action_payload_json": {
+      "type": "string",
+      "x-arrow": "string"
+    },
+    "verifier_compiled": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "x-arrow": "bool"
+    },
+    "verifier_compile_ms": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "x-arrow": "float64"
+    },
+    "verifier_tests_passed": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "x-arrow": "int64"
+    },
+    "verifier_tests_failed": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "x-arrow": "int64"
+    },
+    "verifier_crashed": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "x-arrow": "bool"
+    },
+    "verifier_ax_assertions_json": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-arrow": "string"
+    },
+    "reward_total": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "x-arrow": "float64"
+    },
+    "reward_components_json": {
+      "type": "string",
+      "x-arrow": "string"
+    },
+    "terminated": {
+      "type": "boolean",
+      "x-arrow": "bool"
+    },
+    "truncated": {
+      "type": "boolean",
+      "x-arrow": "bool"
+    },
+    "infra_error": {
+      "type": "boolean",
+      "description": "The platform failed, not the policy: drop the sample, never train on its 0.0",
+      "x-arrow": "bool"
+    },
+    "reset_ms": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "The episode's reset, on its first step only",
+      "x-arrow": "float64"
+    },
+    "step_ms": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "From the action to the read of the row's own tree and screenshot, the settle between them included",
+      "x-arrow": "float64"
+    },
+    "cache_hit": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "The build started from the slot's warm prepared base (incremental), not cold",
+      "x-arrow": "bool"
+    },
+    "build_log_uri": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-arrow": "string"
+    },
+    "host_id": {
+      "type": "string",
+      "minLength": 1,
+      "x-arrow": "string"
+    },
+    "replay_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "x-arrow": "string"
+    }
+  },
+  "$defs": {
+    "episode": {
+      "title": "draftvm.rl.episode.v1",
+      "description": "One line of episodes.jsonl.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "episode_id",
+        "task_id",
+        "platform",
+        "episode_kind",
+        "policy",
+        "seed",
+        "host_id",
+        "started_at_ms",
+        "ended_at_ms",
+        "steps",
+        "reward_total",
+        "terminated",
+        "truncated",
+        "infra_error",
+        "replay_manifest_uri",
+        "replay_manifest_sha256"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "draftvm.rl.episode.v1"
+        },
+        "episode_id": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "platform": {
+          "enum": [
+            "ios",
+            "android"
+          ]
+        },
+        "episode_kind": {
+          "enum": [
+            "coding",
+            "interactive"
+          ]
+        },
+        "policy": {
+          "type": "string",
+          "description": "base (no patch), gold (the reference patch), or the policy's own name"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "host_id": {
+          "type": "string"
+        },
+        "started_at_ms": {
+          "type": "integer",
+          "description": "When the episode began, in ms since the epoch: a coding episode's verification (its reset), an interactive episode's reset."
+        },
+        "ended_at_ms": {
+          "type": "integer",
+          "description": "When its last step ended, in ms since the epoch."
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reward_total": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "terminated": {
+          "type": "boolean"
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "infra_error": {
+          "type": "boolean"
+        },
+        "reset_ms": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "compile_verify_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Build plus tests of a coding episode"
+        },
+        "cache_hit": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "replay_manifest_uri": {
+          "type": "string"
+        },
+        "replay_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "verifier": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "verifier.VerifierResult.to_json() for a coding episode"
+        }
+      }
+    },
+    "replay_manifest": {
+      "title": "draftvm.rl.replay.v1",
+      "description": "What reproduces an episode, with nothing host- or time-specific in it, so the same inputs give the same sha256 on any host: the canonical JSON's hash (sorted keys, no spaces, UTF-8).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "task_id",
+        "platform",
+        "episode_kind"
+      ],
+      "properties": {
+        "schema": {
+          "const": "draftvm.rl.replay.v1"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "platform": {
+          "enum": [
+            "ios",
+            "android"
+          ]
+        },
+        "episode_kind": {
+          "enum": [
+            "coding",
+            "interactive"
+          ]
+        },
+        "repo": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "commit": {
+              "type": "string"
+            }
+          }
+        },
+        "patches": {
+          "type": "object",
+          "description": "sha256 of each patch applied: candidate, eval_tests"
+        },
+        "verify": {
+          "type": "object",
+          "description": "The task's verify block for the platform, its placeholders unexpanded"
+        },
+        "toolchain": {
+          "type": "object",
+          "description": "Versions that change a build: Xcode, Java, Node, the Simulator runtime"
+        },
+        "deps_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 over the lock files the prepare left at the base's root (Package.resolved, yarn.lock, package-lock.json, gradle.lockfile): a dependency that follows a branch can resolve differently on another day"
+        },
+        "device": {
+          "type": "object",
+          "description": "The device pin of an interactive episode"
+        },
+        "actions": {
+          "type": "array",
+          "description": "An interactive episode's actions, in order"
+        }
+      }
+    }
+  }
+}

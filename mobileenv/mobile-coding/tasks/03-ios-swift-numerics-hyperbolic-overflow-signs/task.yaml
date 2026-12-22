@@ -1,0 +1,35 @@
+schema: draftvm.rl.task.v1
+id: 03-ios-swift-numerics-hyperbolic-overflow-signs
+title: "Fix the signs of Complex cosh and sinh near the overflow boundary"
+platforms: [ios]
+difficulty: medium
+timeout_s: 900
+license: "Apache-2.0 WITH Swift-exception"
+repo:
+  url: https://github.com/apple/swift-numerics
+  commit: "738b0cdb236a00223e31427a70d38075c34f3af8"
+  license_file: LICENSE.txt
+upstream:
+  commit: "c2d05532d3a60fe3ba987bf12644368aff599af6"
+  url: https://github.com/apple/swift-numerics/commit/c2d05532d3a60fe3ba987bf12644368aff599af6
+tests:
+  fail_to_pass:
+    - "ElementaryFunctionTests/testHyperbolicSignsNearOverflow"
+  pass_to_pass:
+    - "PropertyTests/testProperties"
+    - "PropertyTests/testEquatableHashable"
+    - "PropertyTests/testCodable"
+    - "ApproximateEqualityTests/testFloat"
+    - "ApproximateEqualityTests/testDouble"
+    - "ArithmeticTests/testBaudinSmith"
+    - "ArithmeticTests/testDivisionByZero"
+  canary:
+    - "ElementaryFunctionTests/test@Canary@"
+allow_paths: ["Sources/ComplexModule/*", "Sources/RealModule/*"]
+verify:
+  ios:
+    build: ["xcodebuild", "build", "-scheme", "swift-numerics-Package", "-destination", "{destination}", "-derivedDataPath", "{derived_data}"]
+    test: ["xcodebuild", "test", "-scheme", "swift-numerics-Package", "-destination", "{destination}", "-derivedDataPath", "{derived_data}", "-resultBundlePath", "{report}", "-parallel-testing-enabled", "NO", "-only-testing:ComplexTests/ElementaryFunctionTests/testHyperbolicSignsNearOverflow", "-only-testing:ComplexTests/PropertyTests", "-only-testing:ComplexTests/ApproximateEqualityTests", "-only-testing:ComplexTests/ArithmeticTests/testBaudinSmith", "-only-testing:ComplexTests/ArithmeticTests/testDivisionByZero", "-only-testing:ComplexTests/ElementaryFunctionTests/test@Canary@"]
+    report: xcresult
+    report_path: "{report}"
+    env: {}

@@ -1,0 +1,22 @@
+{
+ "methods": {
+  "__init__": [["self", "POSITIONAL_OR_KEYWORD", ""], ["environment_dir", "POSITIONAL_OR_KEYWORD", ""], ["environment_name", "POSITIONAL_OR_KEYWORD", ""], ["session_id", "POSITIONAL_OR_KEYWORD", ""], ["trial_paths", "POSITIONAL_OR_KEYWORD", ""], ["task_env_config", "POSITIONAL_OR_KEYWORD", ""], ["logger", "POSITIONAL_OR_KEYWORD", "None"], ["override_cpus", "POSITIONAL_OR_KEYWORD", "None"], ["override_memory_mb", "POSITIONAL_OR_KEYWORD", "None"], ["override_storage_mb", "POSITIONAL_OR_KEYWORD", "None"], ["override_gpus", "POSITIONAL_OR_KEYWORD", "None"], ["override_tpu", "POSITIONAL_OR_KEYWORD", "None"], ["cpu_enforcement_policy", "POSITIONAL_OR_KEYWORD", "'auto'"], ["memory_enforcement_policy", "POSITIONAL_OR_KEYWORD", "'auto'"], ["persistent_env", "POSITIONAL_OR_KEYWORD", "None"], ["mounts", "POSITIONAL_OR_KEYWORD", "None"], ["network_policy", "POSITIONAL_OR_KEYWORD", "None"], ["phase_network_policies", "POSITIONAL_OR_KEYWORD", "None"], ["extra_docker_compose", "POSITIONAL_OR_KEYWORD", "None"], ["args", "VAR_POSITIONAL", ""], ["enable_ssh", "KEYWORD_ONLY", "False"], ["enable_environment_dir_upload", "KEYWORD_ONLY", "True"], ["auto_mounts", "KEYWORD_ONLY", "None"], ["auto_mounting", "KEYWORD_ONLY", "False"], ["kwargs", "VAR_KEYWORD", ""]],
+  "type": [],
+  "capabilities": [["self", "POSITIONAL_OR_KEYWORD", ""]],
+  "preflight": [["cls", "POSITIONAL_OR_KEYWORD", ""], ["kwargs", "POSITIONAL_OR_KEYWORD", "None"]],
+  "_validate_definition": [["self", "POSITIONAL_OR_KEYWORD", ""]],
+  "start": [["self", "POSITIONAL_OR_KEYWORD", ""], ["force_build", "POSITIONAL_OR_KEYWORD", ""]],
+  "stop": [["self", "POSITIONAL_OR_KEYWORD", ""], ["delete", "POSITIONAL_OR_KEYWORD", ""]],
+  "exec": [["self", "POSITIONAL_OR_KEYWORD", ""], ["command", "POSITIONAL_OR_KEYWORD", ""], ["cwd", "POSITIONAL_OR_KEYWORD", "None"], ["env", "POSITIONAL_OR_KEYWORD", "None"], ["timeout_sec", "POSITIONAL_OR_KEYWORD", "None"], ["user", "POSITIONAL_OR_KEYWORD", "None"]],
+  "upload_file": [["self", "POSITIONAL_OR_KEYWORD", ""], ["source_path", "POSITIONAL_OR_KEYWORD", ""], ["target_path", "POSITIONAL_OR_KEYWORD", ""]],
+  "upload_dir": [["self", "POSITIONAL_OR_KEYWORD", ""], ["source_dir", "POSITIONAL_OR_KEYWORD", ""], ["target_dir", "POSITIONAL_OR_KEYWORD", ""]],
+  "download_file": [["self", "POSITIONAL_OR_KEYWORD", ""], ["source_path", "POSITIONAL_OR_KEYWORD", ""], ["target_path", "POSITIONAL_OR_KEYWORD", ""]],
+  "download_dir": [["self", "POSITIONAL_OR_KEYWORD", ""], ["source_dir", "POSITIONAL_OR_KEYWORD", ""], ["target_dir", "POSITIONAL_OR_KEYWORD", ""]],
+  "_merge_env": [["self", "POSITIONAL_OR_KEYWORD", ""], ["env", "POSITIONAL_OR_KEYWORD", ""]],
+  "_resolve_user": [["self", "POSITIONAL_OR_KEYWORD", ""], ["user", "POSITIONAL_OR_KEYWORD", ""]]
+ },
+ "abstract": ["_validate_definition", "download_dir", "download_file", "exec", "start", "stop", "type", "upload_dir", "upload_file"],
+ "ExecResult": ["return_code", "stderr", "stdout"],
+ "EnvironmentCapabilities": ["disable_internet", "docker_compose", "dynamic_network_policy", "gpus", "mounted", "network_allowlist", "network_allowlist_hostnames", "network_allowlist_ipv4_addresses", "network_allowlist_ipv4_cidrs", "network_allowlist_ipv6_addresses", "network_allowlist_ipv6_cidrs", "network_allowlist_wildcard_hostnames", "ssh", "tpus", "windows"],
+ "logs": ["/logs/agent", "/logs/artifacts", "/logs/user-agent", "/logs/verifier"]
+}

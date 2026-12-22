@@ -1,0 +1,115 @@
+diff --git a/tests_react_native/__tests__/validators/validateIOSForegroundPresentationOptions.test.ts b/tests_react_native/__tests__/validators/validateIOSForegroundPresentationOptions.test.ts
+new file mode 100644
+index 00000000..7f39b1eb
+--- /dev/null
++++ b/tests_react_native/__tests__/validators/validateIOSForegroundPresentationOptions.test.ts
+@@ -0,0 +1,50 @@
++import validateIOSNotification from '@notifee/react-native/src/validators/validateIOSNotification';
++import { NotificationIOS } from '@notifee/react-native/src/types/NotificationIOS';
++import { setPlatform } from '../testSetup';
++
++// The platform under test comes from the environment: the same suite runs once for 'ios' and once for 'android'.
++const platform = process.env.DRAFTVM_PLATFORM as string;
++if (platform !== 'ios' && platform !== 'android') {
++  throw new Error(`DRAFTVM_PLATFORM must be 'ios' or 'android', got '${platform}'`);
++}
++
++describe('Validate IOS foreground presentation options', () => {
++  beforeEach(() => {
++    setPlatform(platform);
++  });
++
++  test('returns explicit banner and list values', () => {
++    const notification: NotificationIOS = {
++      foregroundPresentationOptions: { alert: false, banner: false, list: true },
++    };
++
++    const $ = validateIOSNotification(notification);
++    expect($.foregroundPresentationOptions).toEqual({
++      alert: false,
++      badge: true,
++      sound: true,
++      banner: false,
++      list: true,
++    });
++  });
++
++  test('returns invalid when an invalid banner property is provided', () => {
++    const notification: NotificationIOS = {
++      foregroundPresentationOptions: { banner: 'yes' as any },
++    };
++
++    expect(() => validateIOSNotification(notification)).toThrowError(
++      "'notification.ios.foregroundPresentationOptions.banner' expected a boolean value.",
++    );
++  });
++
++  test('returns invalid when an invalid list property is provided', () => {
++    const notification: NotificationIOS = {
++      foregroundPresentationOptions: { list: 1 as any },
++    };
++
++    expect(() => validateIOSNotification(notification)).toThrowError(
++      "'notification.ios.foregroundPresentationOptions.list' expected a boolean value.",
++    );
++  });
++});
+diff --git a/tests_react_native/__tests__/validators/validateIOSNotification.test.ts b/tests_react_native/__tests__/validators/validateIOSNotification.test.ts
+index 241dc911..14100104 100644
+--- a/tests_react_native/__tests__/validators/validateIOSNotification.test.ts
++++ b/tests_react_native/__tests__/validators/validateIOSNotification.test.ts
+@@ -1,7 +1,18 @@
+ import validateIOSNotification from '@notifee/react-native/src/validators/validateIOSNotification';
+ import { NotificationIOS } from '@notifee/react-native/src/types/NotificationIOS';
++import { setPlatform } from '../testSetup';
++
++// The platform under test comes from the environment: the same suite runs once for 'ios' and once for 'android'.
++const platform = process.env.DRAFTVM_PLATFORM as string;
++if (platform !== 'ios' && platform !== 'android') {
++  throw new Error(`DRAFTVM_PLATFORM must be 'ios' or 'android', got '${platform}'`);
++}
+ 
+ describe('Validate IOS Input', () => {
++  beforeEach(() => {
++    setPlatform(platform);
++  });
++
+   describe('validateIOSInput()', () => {
+     test('returns valid ', () => {
+       const notification: NotificationIOS = {
+@@ -35,7 +46,7 @@ describe('Validate IOS Input', () => {
+     test('returns valid when no value is provided', () => {
+       const $ = validateIOSNotification();
+       expect($).toEqual({
+-        foregroundPresentationOptions: { alert: true, badge: true, sound: true },
++        foregroundPresentationOptions: { alert: true, badge: true, sound: true, banner: true, list: true },
+       });
+     });
+ 
+@@ -128,3 +139,13 @@ describe('Validate IOS Input', () => {
+     });
+   });
+ });
++
++it('@canary words@', () => {
++  // a short input first
++  try {
++    validateIOSNotification({} as NotificationIOS);
++  } catch {
++    // thrown or not, it ran
++  }
++  throw new Error();
++});
+diff --git a/tests_react_native/__tests__/validators/validateNotifications.test.ts b/tests_react_native/__tests__/validators/validateNotifications.test.ts
+index 1d07bed4..37c6c77b 100644
+--- a/tests_react_native/__tests__/validators/validateNotifications.test.ts
++++ b/tests_react_native/__tests__/validators/validateNotifications.test.ts
+@@ -73,6 +73,8 @@ describe('Validate Notification', () => {
+           alert: true,
+           badge: true,
+           sound: true,
++          banner: true,
++          list: true,
+         },
+       });
+     });

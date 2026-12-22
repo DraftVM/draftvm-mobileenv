@@ -1,0 +1,40 @@
+diff --git a/Sources/RopeModule/Rope/Conformances/Rope+Collection.swift b/Sources/RopeModule/Rope/Conformances/Rope+Collection.swift
+index 0aaad313..1966684b 100644
+--- a/Sources/RopeModule/Rope/Conformances/Rope+Collection.swift
++++ b/Sources/RopeModule/Rope/Conformances/Rope+Collection.swift
+@@ -225,8 +225,14 @@ extension Rope {
+     validate(end)
+     if start == end { return 0 }
+     precondition(_root != nil, "Invalid index")
+-    if unsafe start._leaf == end._leaf, let leaf = unsafe start._leaf {
++    if
++      unsafe start._leaf == end._leaf,
++      let leaf = unsafe start._leaf,
++      start._isInSameLeaf(as: end)
++    {
+       // Fast path: both indices are pointing within the same leaf.
++      // (Note that a tree may share the same leaf node at multiple positions,
++      // so we cannot rely on the leaf's identity alone.)
+       return unsafe leaf.read {
+         let h = unsafe $0.height
+         let a = start._path[h]
+diff --git a/Sources/RopeModule/Rope/Conformances/Rope+Index.swift b/Sources/RopeModule/Rope/Conformances/Rope+Index.swift
+index 993640a4..2bb94576 100644
+--- a/Sources/RopeModule/Rope/Conformances/Rope+Index.swift
++++ b/Sources/RopeModule/Rope/Conformances/Rope+Index.swift
+@@ -106,4 +106,15 @@ extension Rope.Index {
+   internal mutating func _clear(below height: UInt8) {
+     _path.clear(below: height)
+   }
++
++  /// Returns true if `self` and `other` address items in the same leaf
++  /// position of the tree, i.e., their paths only differ in the leaf slot.
++  @inlinable
++  internal func _isInSameLeaf(as other: Self) -> Bool {
++    var a = self._path
++    var b = other._path
++    a.clear(below: 1)
++    b.clear(below: 1)
++    return a == b
++  }
+ }

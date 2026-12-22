@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling==1.28.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "harbor-draftvm"
+version = "0.1.0"
+description = "Run DraftVM's mobile coding tasks in Harbor on your own Mac or Linux host"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+# harbor is pinned to the version the contract was read at and run against (tests/harbor_contract.json)
+dependencies = ["harbor==0.30.0", "PyYAML>=6"]
+# not on PyPI yet: install it from this repository
+classifiers = ["Private :: Do Not Upload"]
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
+
+[tool.hatch.build.targets.wheel.force-include]
+"__init__.py" = "harbor_draftvm/__init__.py"
+"environment.py" = "harbor_draftvm/environment.py"
+"paths.py" = "harbor_draftvm/paths.py"
+"slot.py" = "harbor_draftvm/slot.py"
+"../commands.py" = "harbor_draftvm/_rl/commands.py"
+"../redaction.py" = "harbor_draftvm/_rl/redaction.py"
+"../reports.py" = "harbor_draftvm/_rl/reports.py"
+"../task_spec.py" = "harbor_draftvm/_rl/task_spec.py"
+"../trees.py" = "harbor_draftvm/_rl/trees.py"
+"../verifier.py" = "harbor_draftvm/_rl/verifier.py"
+"../workspace.py" = "harbor_draftvm/_rl/workspace.py"

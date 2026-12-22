@@ -1,0 +1,65 @@
+diff --git a/Tests/MarkdownTests/Visitors/HTMLFormatterTests.swift b/Tests/MarkdownTests/Visitors/HTMLFormatterTests.swift
+index f9d43f3..06f0721 100644
+--- a/Tests/MarkdownTests/Visitors/HTMLFormatterTests.swift
++++ b/Tests/MarkdownTests/Visitors/HTMLFormatterTests.swift
+@@ -12,6 +12,12 @@ import XCTest
+ @testable import Markdown
+ 
+ final class HTMLFormatterTests: XCTestCase {
++    func test@Canary@() {
++        // a short input first
++        _ = HTMLFormatter.format("&lt;b&gt;")
++        XCTFail()
++    }
++
+     func testFormatEverything() {
+         let expectedDump = """
+         <h1>Header</h1>
+@@ -316,4 +322,47 @@ final class HTMLFormatterTests: XCTestCase {
+             XCTAssertEqual(HTMLFormatter.format(inputText), expectedOutput)
+         }
+     }
++    
++    func testHtmlEscaping() {
++      do {
++        // The parser decodes `&lt;key&gt;` into `<key>` in the AST.
++        // The formatter re-escapes it when generating HTML, so the output is
++        // `&lt;key&gt;` rather than `&amp;lt;key&amp;gt;`.
++        let inputText = "&lt;key&gt;"
++
++        let expectedOutput = """
++          <p>&lt;key&gt;</p>
++
++          """
++
++        XCTAssertEqual(HTMLFormatter.format(inputText), expectedOutput)
++      }
++
++      do {
++        let inputText = "`<key>`"
++
++        let expectedOutput = """
++          <p><code>&lt;key&gt;</code></p>
++
++          """
++
++        XCTAssertEqual(HTMLFormatter.format(inputText), expectedOutput)
++      }
++
++      do {
++        let inputText = """
++          ```
++          <key>
++          ```
++          """
++
++        let expectedOutput = """
++          <pre><code>&lt;key&gt;
++          </code></pre>
++
++          """
++
++        XCTAssertEqual(HTMLFormatter.format(inputText), expectedOutput)
++      }
++    }
+ }

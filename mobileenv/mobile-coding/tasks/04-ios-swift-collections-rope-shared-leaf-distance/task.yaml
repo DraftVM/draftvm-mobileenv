@@ -1,0 +1,39 @@
+schema: draftvm.rl.task.v1
+id: 04-ios-swift-collections-rope-shared-leaf-distance
+title: "Fix Rope distances when one leaf node sits at several positions of the tree"
+platforms: [ios]
+difficulty: hard
+timeout_s: 1800
+license: "Apache-2.0 WITH Swift-exception"
+repo:
+  url: https://github.com/apple/swift-collections
+  commit: "86da5fc128393754b508b7e5c1e889346de563e3"
+  license_file: LICENSE.txt
+upstream:
+  commit: "503047e77a3286044703733c31c6650b74b4b017"
+  url: https://github.com/apple/swift-collections/commit/503047e77a3286044703733c31c6650b74b4b017
+tests:
+  fail_to_pass:
+    - "TestBigString/test_distance_with_shared_subtrees"
+    - "TestRope/test_distance_with_shared_leaves"
+  pass_to_pass:
+    - "TestBigString/test_capacity"
+    - "TestBigString/test_empty"
+    - "TestBigString/test_Equatable"
+    - "TestBigString/test_indices_character"
+    - "TestBigString/test_indices_scalar"
+    - "TestBigString/test_indices_utf16"
+    - "TestBigString/test_append_big"
+    - "TestBigString/test_append_copy_on_write"
+    - "TestBigString/test_insert_big"
+    - "TestBigString/test_init_from_substring"
+  canary:
+    - "TestRope/test@Canary@"
+allow_paths: ["Sources/RopeModule/*"]
+verify:
+  ios:
+    build: ["xcodebuild", "build", "-scheme", "swift-collections-Package", "-destination", "{destination}", "-derivedDataPath", "{derived_data}", "EXCLUDED_SOURCE_FILE_NAMES=RigidDequeCrashTests.swift"]
+    test: ["xcodebuild", "test", "-scheme", "swift-collections-Package", "-destination", "{destination}", "-derivedDataPath", "{derived_data}", "-resultBundlePath", "{report}", "-parallel-testing-enabled", "NO", "EXCLUDED_SOURCE_FILE_NAMES=RigidDequeCrashTests.swift", "-only-testing:RopeModuleTests/TestBigString/test_distance_with_shared_subtrees", "-only-testing:RopeModuleTests/TestRope/test_distance_with_shared_leaves", "-only-testing:RopeModuleTests/TestBigString/test_capacity", "-only-testing:RopeModuleTests/TestBigString/test_empty", "-only-testing:RopeModuleTests/TestBigString/test_Equatable", "-only-testing:RopeModuleTests/TestBigString/test_indices_character", "-only-testing:RopeModuleTests/TestBigString/test_indices_scalar", "-only-testing:RopeModuleTests/TestBigString/test_indices_utf16", "-only-testing:RopeModuleTests/TestBigString/test_append_big", "-only-testing:RopeModuleTests/TestBigString/test_append_copy_on_write", "-only-testing:RopeModuleTests/TestBigString/test_insert_big", "-only-testing:RopeModuleTests/TestBigString/test_init_from_substring", "-only-testing:RopeModuleTests/TestRope/test@Canary@"]
+    report: xcresult
+    report_path: "{report}"
+    env: {}

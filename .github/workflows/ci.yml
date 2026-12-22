@@ -1,0 +1,53 @@
+name: CI
+on:
+  push: {branches: [main]}
+  pull_request:
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: {group: "ci-${{ github.ref }}", cancel-in-progress: true}
+jobs:
+  tests:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-24.04, macos-26]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install --require-hashes -r mobileenv/requirements.txt
+      - run: for t in mobileenv/tests/*_test.py; do echo "== $t"; python -I "$t" || exit 1; done
+      - run: python -I mobileenv/verifier.py check-tasks mobileenv/mobile-coding/tasks
+
+  # Real tasks from a fresh checkout: the code before the fix scores 0.0, the fix 1.0.
+  grade:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: swift, os: macos-26, platform: ios, task: 02-ios-swift-algorithms-chunked-by-consecutive}
+          - {name: kotlin, os: ubuntu-24.04, platform: android, task: 06-android-architecture-samples-clear-completed-none}
+          - {name: react-native, os: ubuntu-24.04, platform: android, task: 09-rn-notifee-trigger-alarm-type}
+    name: grade (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - uses: actions/setup-node@v4
+        if: matrix.name == 'react-native'
+        with: {node-version: "22"}
+      - uses: actions/setup-java@v4
+        if: matrix.name == 'kotlin'
+        with: {distribution: temurin, java-version: "21"}
+      - run: pip install --require-hashes -r mobileenv/requirements.txt
+      - name: Grade before and after the fix
+        run: |
+          args=()
+          if [ "${{ matrix.platform }}" = ios ]; then
+            udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for r, ds in sorted(json.load(sys.stdin)["devices"].items(), reverse=True) if "iOS" in r for d in ds if d["name"].startswith("iPhone")))')
+            args=(--ios-destination "platform=iOS Simulator,id=$udid" --env "DEVELOPER_DIR=$(xcode-select -p)")
+          fi
+          if [ "${{ matrix.name }}" = kotlin ]; then args=(--env "JAVA_HOME=$JAVA_HOME" --env "ANDROID_HOME=$ANDROID_HOME"); fi
+          python mobileenv/run_task_sweep.py --out "$RUNNER_TEMP/bundle" --work-root "$RUNNER_TEMP/work.noindex" \
+            --task ${{ matrix.task }} --platform ${{ matrix.platform }} --repeats 1 --host-id ci "${args[@]}"

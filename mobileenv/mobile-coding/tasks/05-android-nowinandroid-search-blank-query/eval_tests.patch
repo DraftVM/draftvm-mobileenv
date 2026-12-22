@@ -1,0 +1,69 @@
+diff --git a/feature/search/src/test/kotlin/com/google/samples/apps/nowinandroid/feature/search/SearchViewModelTest.kt b/feature/search/src/test/kotlin/com/google/samples/apps/nowinandroid/feature/search/SearchViewModelTest.kt
+index a62965b52..ed34014b5 100644
+--- a/feature/search/src/test/kotlin/com/google/samples/apps/nowinandroid/feature/search/SearchViewModelTest.kt
++++ b/feature/search/src/test/kotlin/com/google/samples/apps/nowinandroid/feature/search/SearchViewModelTest.kt
+@@ -41,12 +41,20 @@ import org.junit.Rule
+ import org.junit.Test
+ import kotlin.test.assertEquals
+ import kotlin.test.assertIs
++import kotlin.test.assertNull
+ 
+ /**
+  * To learn more about how this test handles Flows created with stateIn, see
+  * https://developer.android.com/kotlin/flow/test#statein
+  */
+ class SearchViewModelTest {
++    @Test
++    fun @canary@() {
++        // a short input first
++        viewModel.onSearchTriggered("kotlin")
++        throw AssertionError()
++    }
++
+ 
+     @get:Rule
+     val dispatcherRule = MainDispatcherRule()
+@@ -122,6 +130,43 @@ class SearchViewModelTest {
+         assertEquals(SearchNotReady, viewModel.searchResultUiState.value)
+     }
+ 
++    @Test
++    fun emptySearchText_isNotAddedToRecentSearches() = runTest {
++        viewModel.onSearchTriggered("")
++
++        val recentSearchQueriesStream = getRecentQueryUseCase()
++        val recentSearchQueries = recentSearchQueriesStream.first()
++        val recentSearchQuery = recentSearchQueries.firstOrNull()
++
++        assertNull(recentSearchQuery)
++    }
++
++    @Test
++    fun searchTextWithThreeSpaces_isEmptyQuery() = runTest {
++        searchContentsRepository.addNewsResources(newsResourcesTestData)
++        searchContentsRepository.addTopics(topicsTestData)
++        val collectJob = launch(UnconfinedTestDispatcher()) { viewModel.searchResultUiState.collect() }
++
++        viewModel.onSearchQueryChanged("   ")
++
++        assertIs<EmptyQuery>(viewModel.searchResultUiState.value)
++
++        collectJob.cancel()
++    }
++
++    @Test
++    fun searchTextWithThreeSpacesAndOneLetter_isEmptyQuery() = runTest {
++        searchContentsRepository.addNewsResources(newsResourcesTestData)
++        searchContentsRepository.addTopics(topicsTestData)
++        val collectJob = launch(UnconfinedTestDispatcher()) { viewModel.searchResultUiState.collect() }
++
++        viewModel.onSearchQueryChanged("   a")
++
++        assertIs<EmptyQuery>(viewModel.searchResultUiState.value)
++
++        collectJob.cancel()
++    }
++
+     @Test
+     fun whenToggleNewsResourceSavedIsCalled_bookmarkStateIsUpdated() = runTest {
+         val newsResourceId = "123"

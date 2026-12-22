@@ -1,0 +1,108 @@
+diff --git a/feature/search/src/test/kotlin/com/google/samples/apps/nowinandroid/feature/search/SearchViewModelTest.kt b/feature/search/src/test/kotlin/com/google/samples/apps/nowinandroid/feature/search/SearchViewModelTest.kt
+index da0d5654e..256eb37e4 100644
+--- a/feature/search/src/test/kotlin/com/google/samples/apps/nowinandroid/feature/search/SearchViewModelTest.kt
++++ b/feature/search/src/test/kotlin/com/google/samples/apps/nowinandroid/feature/search/SearchViewModelTest.kt
+@@ -18,9 +18,11 @@ package com.google.samples.apps.nowinandroid.feature.search
+ 
+ import androidx.lifecycle.SavedStateHandle
+ import com.google.samples.apps.nowinandroid.core.analytics.NoOpAnalyticsHelper
++import com.google.samples.apps.nowinandroid.core.data.repository.SearchContentsRepository
+ import com.google.samples.apps.nowinandroid.core.domain.GetRecentSearchQueriesUseCase
+ import com.google.samples.apps.nowinandroid.core.domain.GetSearchContentsCountUseCase
+ import com.google.samples.apps.nowinandroid.core.domain.GetSearchContentsUseCase
++import com.google.samples.apps.nowinandroid.core.model.data.SearchResult
+ import com.google.samples.apps.nowinandroid.core.testing.data.newsResourcesTestData
+ import com.google.samples.apps.nowinandroid.core.testing.data.topicsTestData
+ import com.google.samples.apps.nowinandroid.core.testing.repository.TestRecentSearchRepository
+@@ -32,7 +34,11 @@ import com.google.samples.apps.nowinandroid.feature.search.RecentSearchQueriesUi
+ import com.google.samples.apps.nowinandroid.feature.search.SearchResultUiState.EmptyQuery
+ import com.google.samples.apps.nowinandroid.feature.search.SearchResultUiState.Loading
+ import com.google.samples.apps.nowinandroid.feature.search.SearchResultUiState.SearchNotReady
++import kotlinx.coroutines.CompletableDeferred
++import kotlinx.coroutines.flow.Flow
+ import kotlinx.coroutines.flow.collect
++import kotlinx.coroutines.flow.flow
++import kotlinx.coroutines.flow.flowOf
+ import kotlinx.coroutines.launch
+ import kotlinx.coroutines.test.UnconfinedTestDispatcher
+ import kotlinx.coroutines.test.runTest
+@@ -41,12 +47,21 @@ import org.junit.Rule
+ import org.junit.Test
+ import kotlin.test.assertEquals
+ import kotlin.test.assertIs
++import kotlin.test.assertNotEquals
++import java.io.IOException
+ 
+ /**
+  * To learn more about how this test handles Flows created with stateIn, see
+  * https://developer.android.com/kotlin/flow/test#statein
+  */
+ class SearchViewModelTest {
++    @Test
++    fun @canary@() {
++        // a short input first
++        viewModel.onSearchQueryChanged("kotlin")
++        throw AssertionError()
++    }
++
+ 
+     @get:Rule
+     val dispatcherRule = MainDispatcherRule()
+@@ -128,4 +143,57 @@ class SearchViewModelTest {
+ 
+         collectJob.cancel()
+     }
++
++    @Test
++    fun searchQueryChange_doesNotShowLoadingWhileResultsArePending() = runTest {
++        val pendingRepository = PendingSearchContentsRepository()
++        val pendingViewModel = searchViewModelWith(pendingRepository)
++        val collectJob = launch(UnconfinedTestDispatcher()) { pendingViewModel.searchResultUiState.collect() }
++
++        pendingViewModel.onSearchQueryChanged("android")
++        assertNotEquals<SearchResultUiState>(Loading, pendingViewModel.searchResultUiState.value)
++
++        pendingRepository.result.complete(SearchResult())
++        assertIs<SearchResultUiState.Success>(pendingViewModel.searchResultUiState.value)
++
++        collectJob.cancel()
++    }
++
++    @Test
++    fun searchFailure_showsLoadFailedWithoutLoading() = runTest {
++        val pendingRepository = PendingSearchContentsRepository()
++        val pendingViewModel = searchViewModelWith(pendingRepository)
++        val collectJob = launch(UnconfinedTestDispatcher()) { pendingViewModel.searchResultUiState.collect() }
++
++        pendingViewModel.onSearchQueryChanged("android")
++        assertNotEquals<SearchResultUiState>(Loading, pendingViewModel.searchResultUiState.value)
++
++        pendingRepository.result.completeExceptionally(IOException("search index unavailable"))
++        assertEquals(SearchResultUiState.LoadFailed, pendingViewModel.searchResultUiState.value)
++
++        collectJob.cancel()
++    }
++
++    private fun searchViewModelWith(repository: SearchContentsRepository) = SearchViewModel(
++        getSearchContentsUseCase = GetSearchContentsUseCase(
++            searchContentsRepository = repository,
++            userDataRepository = userDataRepository,
++        ),
++        getSearchContentsCountUseCase = GetSearchContentsCountUseCase(repository),
++        recentSearchQueriesUseCase = getRecentQueryUseCase,
++        savedStateHandle = SavedStateHandle(),
++        recentSearchRepository = recentSearchRepository,
++        analyticsHelper = NoOpAnalyticsHelper(),
++    )
++}
++
++/** Search contents whose results arrive (or fail) only when the test completes [result]. */
++private class PendingSearchContentsRepository : SearchContentsRepository {
++    val result = CompletableDeferred<SearchResult>()
++
++    override suspend fun populateFtsData() = Unit
++
++    override fun searchContents(searchQuery: String): Flow<SearchResult> = flow { emit(result.await()) }
++
++    override fun getSearchContentsCount(): Flow<Int> = flowOf(1)
+ }

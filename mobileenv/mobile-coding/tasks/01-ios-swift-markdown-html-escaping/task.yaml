@@ -1,0 +1,34 @@
+schema: draftvm.rl.task.v1
+id: 01-ios-swift-markdown-html-escaping
+title: "Escape &, < and > in HTMLFormatter's text and code output"
+platforms: [ios]
+difficulty: easy
+timeout_s: 900
+license: "Apache-2.0 WITH Swift-exception"
+repo:
+  url: https://github.com/swiftlang/swift-markdown
+  commit: "9b43984b12577548051064599c0b426d95ec4ef8"
+  license_file: LICENSE.txt
+upstream:
+  commit: "4661b550c55abde97d14e35b89e094084669f40a"
+  url: https://github.com/swiftlang/swift-markdown/commit/4661b550c55abde97d14e35b89e094084669f40a
+tests:
+  fail_to_pass:
+    - "HTMLFormatterTests/testHtmlEscaping"
+  pass_to_pass:
+    - "HTMLFormatterTests/testFormatEverything"
+    - "HTMLFormatterTests/testFormatAsides"
+    - "HTMLFormatterTests/testInlineAttributesJSON5"
+    - "HTMLFormatterTests/testInlineAttributes"
+    - "HTMLFormatterTests/testFormatTables"
+  canary:
+    - "HTMLFormatterTests/test@Canary@"
+allow_paths: ["Sources/Markdown/*"]
+verify:
+  ios:
+    setup: ["xcodebuild", "-resolvePackageDependencies", "-scheme", "swift-markdown", "-derivedDataPath", "{derived_data}"]
+    build: ["xcodebuild", "build", "-scheme", "swift-markdown", "-destination", "{destination}", "-derivedDataPath", "{derived_data}"]
+    test: ["xcodebuild", "test", "-scheme", "swift-markdown", "-destination", "{destination}", "-derivedDataPath", "{derived_data}", "-resultBundlePath", "{report}", "-parallel-testing-enabled", "NO", "-only-testing:MarkdownTests/HTMLFormatterTests"]
+    report: xcresult
+    report_path: "{report}"
+    env: {}

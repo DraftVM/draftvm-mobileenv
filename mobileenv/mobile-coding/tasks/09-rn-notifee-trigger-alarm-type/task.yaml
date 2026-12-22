@@ -1,0 +1,48 @@
+schema: draftvm.rl.task.v1
+id: 09-rn-notifee-trigger-alarm-type
+title: Add an AlarmType option to timestamp triggers' alarmManager
+platforms: [ios, android]
+difficulty: easy
+timeout_s: 1800
+license: Apache-2.0
+repo:
+  url: https://github.com/invertase/notifee
+  commit: 661fe9a42a7d1234fefd19c3796a4bcbb299af1d
+  license_file: LICENSE
+upstream:
+  commit: e2f41393479edddad14ffd4420003498cc9cf8cd
+  url: https://github.com/invertase/notifee/commit/e2f41393479edddad14ffd4420003498cc9cf8cd
+tests:
+  fail_to_pass:
+    - Validate Trigger validateTrigger() validateTimestampTrigger() alarmManager parses property to the default values
+    - Validate Trigger validateTrigger() validateTimestampTrigger() alarmManager parses deprecated property to an object with proper alarm type set
+    - Validate Trigger alarm type AlarmType has the documented values
+    - Validate Trigger alarm type parses property to an object with proper alarm type set
+    - Validate Trigger alarm type lets an explicit alarm type take precedence over the deprecated property
+    - Validate Trigger alarm type throws error if the alarm type is invalid
+  pass_to_pass:
+    - Validate Trigger validateTrigger() throws an error if trigger type is unknown
+    - Validate Trigger validateTrigger() validateTimestampTrigger() throws error when timestamp is in the past
+    - Validate Trigger validateTrigger() validateTimestampTrigger() repeatFrequency defaults to -1 if not set
+    - Validate Trigger validateTrigger() validateTimestampTrigger() returns a valid timestamp trigger object
+    - Validate Trigger validateTrigger() validateTimestampTrigger() alarmManager ignores property when false
+    - Validate Trigger validateTrigger() validateIntervalTrigger() throws error if interval is less than 15 minutes
+    - Validate Trigger validateTrigger() validateIntervalTrigger() returns a valid interval trigger object
+  canary:
+    - "@canary words@"
+allow_paths: ["packages/react-native/src/*"]
+verify:
+  ios:
+    setup: [corepack, yarn@1.22.19, install, --frozen-lockfile, --ignore-scripts, --non-interactive]
+    build: [corepack, yarn@1.22.19, --cwd, packages/react-native, build]
+    test: [corepack, yarn@1.22.19, tests_rn:test, --coverage=false, --json, "--outputFile={report}", __tests__/validators/validateTrigger.test.ts, __tests__/validators/validateTriggerAlarmType.test.ts]
+    report: jest-json
+    report_path: "{report}"
+    env: {COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"}
+  android:
+    setup: [corepack, yarn@1.22.19, install, --frozen-lockfile, --ignore-scripts, --non-interactive]
+    build: [corepack, yarn@1.22.19, --cwd, packages/react-native, build]
+    test: [corepack, yarn@1.22.19, tests_rn:test, --coverage=false, --json, "--outputFile={report}", __tests__/validators/validateTrigger.test.ts, __tests__/validators/validateTriggerAlarmType.test.ts]
+    report: jest-json
+    report_path: "{report}"
+    env: {COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"}

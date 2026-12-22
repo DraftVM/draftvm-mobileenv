@@ -1,0 +1,47 @@
+schema: draftvm.rl.task.v1
+id: 08-rn-notifee-android-alarm-permission-settings
+title: Expose Android alarm permission settings and openAlarmPermissionSettings() in the JS API
+platforms: [ios, android]
+difficulty: medium
+timeout_s: 1800
+license: Apache-2.0
+repo:
+  url: https://github.com/invertase/notifee
+  commit: 421faff1276e8c645605ce68bbbf404139395f4d
+  license_file: LICENSE
+upstream:
+  commit: f9dbf21a8202c098b19e75ca1189971b2485089c
+  url: https://github.com/invertase/notifee/commit/f9dbf21a8202c098b19e75ca1189971b2485089c
+tests:
+  fail_to_pass:
+    - Notifee Api Module Android alarm permission settings getNotificationSettings returns android settings and defaults for the other platform
+    - Notifee Api Module Android alarm permission settings getNotificationSettings keeps a denied status and an unsupported alarm setting
+    - Notifee Api Module Android alarm permission settings requestPermission returns android settings and defaults for the other platform
+    - Android alarm permission AndroidNotificationSetting has the documented values
+    - Android alarm permission openAlarmPermissionSettings opens the system screen only on Android
+  pass_to_pass:
+    - Notifee Api Module createChannel return empty string for iOS
+    - Notifee Api Module createChannel return channel id for Android
+    - Notifee Api Module isChannelBlocked on iOS
+    - Notifee Api Module isChannelBlocked on Android
+    - Notifee Api Module isChannelCreated on Android
+    - Notifee Api Module getTriggerNotifications
+    - Notifee Api Module cancelNotification
+  canary:
+    - "@canary words@"
+allow_paths: ["packages/react-native/src/*"]
+verify:
+  ios:
+    setup: [corepack, yarn@1.22.19, install, --frozen-lockfile, --ignore-scripts, --non-interactive]
+    build: [corepack, yarn@1.22.19, --cwd, packages/react-native, build]
+    test: [corepack, yarn@1.22.19, tests_rn:test, --coverage=false, --json, "--outputFile={report}", __tests__/NotifeeApiModule.test.ts, __tests__/openAlarmPermissionSettings.test.ts]
+    report: jest-json
+    report_path: "{report}"
+    env: {COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"}
+  android:
+    setup: [corepack, yarn@1.22.19, install, --frozen-lockfile, --ignore-scripts, --non-interactive]
+    build: [corepack, yarn@1.22.19, --cwd, packages/react-native, build]
+    test: [corepack, yarn@1.22.19, tests_rn:test, --coverage=false, --json, "--outputFile={report}", __tests__/NotifeeApiModule.test.ts, __tests__/openAlarmPermissionSettings.test.ts]
+    report: jest-json
+    report_path: "{report}"
+    env: {COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"}

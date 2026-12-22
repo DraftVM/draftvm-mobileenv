@@ -1,0 +1,228 @@
+diff --git a/tests_react_native/__tests__/NotifeeApiModule.test.ts b/tests_react_native/__tests__/NotifeeApiModule.test.ts
+index b38200b2..6f9e76a0 100644
+--- a/tests_react_native/__tests__/NotifeeApiModule.test.ts
++++ b/tests_react_native/__tests__/NotifeeApiModule.test.ts
+@@ -12,6 +12,12 @@ import { TriggerNotification, TriggerType } from '@notifee/react-native/src';
+ 
+ jest.mock('@notifee/react-native/src/NotifeeNativeModule');
+ 
++// The platform under test comes from the environment: the same suite runs once for 'ios' and once for 'android'.
++const platform = process.env.DRAFTVM_PLATFORM as string;
++if (platform !== 'ios' && platform !== 'android') {
++  throw new Error(`DRAFTVM_PLATFORM must be 'ios' or 'android', got '${platform}'`);
++}
++
+ const apiModule = new NotifeeApiModule({
+   version: Notifee.SDK_VERSION,
+   nativeModuleName: 'NotifeeApiModule',
+@@ -234,57 +240,117 @@ describe('Notifee Api Module', () => {
+     });
+   });
+ 
+-  describe('getNotificationSettings', () => {
+-    describe('on Android', () => {
+-      beforeEach(() => {
+-        setPlatform('android');
+-      });
++  describe('Android alarm permission settings', () => {
++    // AndroidNotificationSetting: NOT_SUPPORTED = -1, DISABLED = 0, ENABLED = 1.
++    const iosDefaults = (authorizationStatus: AuthorizationStatus) => ({
++      alert: 1,
++      badge: 1,
++      criticalAlert: 1,
++      showPreviews: 1,
++      sound: 1,
++      carPlay: 1,
++      lockScreen: 1,
++      announcement: 1,
++      notificationCenter: 1,
++      inAppNotificationSettings: 1,
++      authorizationStatus,
++    });
++    const nativeIOSSettings = (authorizationStatus: AuthorizationStatus) => ({
++      alert: 1,
++      badge: 0,
++      criticalAlert: -1,
++      showPreviews: 2,
++      sound: 1,
++      carPlay: -1,
++      lockScreen: 1,
++      announcement: 0,
++      notificationCenter: 1,
++      inAppNotificationSettings: 0,
++      authorizationStatus,
++    });
+ 
+-      test('return authorized with IOSNotificationSettings set to default values', async () => {
++    beforeEach(() => {
++      setPlatform(platform);
++    });
++
++    test('getNotificationSettings returns android settings and defaults for the other platform', async () => {
++      if (platform === 'android') {
+         mockNotifeeNativeModule.getNotificationSettings.mockResolvedValue({
+           authorizationStatus: AuthorizationStatus.AUTHORIZED,
++          android: { alarm: 0 },
+         });
+-        const settings = await apiModule.getNotificationSettings();
+-        expect(settings).toEqual({
++        expect(await apiModule.getNotificationSettings()).toEqual({
+           authorizationStatus: AuthorizationStatus.AUTHORIZED,
+-          ios: {
+-            alert: 1,
+-            badge: 1,
+-            criticalAlert: 1,
+-            showPreviews: 1,
+-            sound: 1,
+-            carPlay: 1,
+-            lockScreen: 1,
+-            announcement: 1,
+-            notificationCenter: 1,
+-            inAppNotificationSettings: 1,
+-            authorizationStatus: AuthorizationStatus.AUTHORIZED,
+-          },
++          android: { alarm: 0 },
++          ios: iosDefaults(AuthorizationStatus.AUTHORIZED),
+         });
+-      });
++      } else {
++        mockNotifeeNativeModule.getNotificationSettings.mockResolvedValue({
++          authorizationStatus: AuthorizationStatus.AUTHORIZED,
++          ios: nativeIOSSettings(AuthorizationStatus.AUTHORIZED),
++        });
++        expect(await apiModule.getNotificationSettings()).toEqual({
++          authorizationStatus: AuthorizationStatus.AUTHORIZED,
++          android: { alarm: 1 },
++          ios: nativeIOSSettings(AuthorizationStatus.AUTHORIZED),
++        });
++      }
++    });
+ 
+-      test('return denied with IOSNotificationSettings set to default values', async () => {
++    test('getNotificationSettings keeps a denied status and an unsupported alarm setting', async () => {
++      if (platform === 'android') {
+         mockNotifeeNativeModule.getNotificationSettings.mockResolvedValue({
+           authorizationStatus: AuthorizationStatus.DENIED,
++          android: { alarm: -1 },
+         });
+-        const settings = await apiModule.getNotificationSettings();
+-        expect(settings).toEqual({
++        expect(await apiModule.getNotificationSettings()).toEqual({
+           authorizationStatus: AuthorizationStatus.DENIED,
+-          ios: {
+-            alert: 1,
+-            badge: 1,
+-            criticalAlert: 1,
+-            showPreviews: 1,
+-            sound: 1,
+-            carPlay: 1,
+-            lockScreen: 1,
+-            announcement: 1,
+-            notificationCenter: 1,
+-            inAppNotificationSettings: 1,
+-            authorizationStatus: AuthorizationStatus.DENIED,
+-          },
++          android: { alarm: -1 },
++          ios: iosDefaults(AuthorizationStatus.DENIED),
+         });
+-      });
++      } else {
++        mockNotifeeNativeModule.getNotificationSettings.mockResolvedValue({
++          authorizationStatus: AuthorizationStatus.DENIED,
++          ios: nativeIOSSettings(AuthorizationStatus.DENIED),
++        });
++        expect(await apiModule.getNotificationSettings()).toEqual({
++          authorizationStatus: AuthorizationStatus.DENIED,
++          android: { alarm: 1 },
++          ios: nativeIOSSettings(AuthorizationStatus.DENIED),
++        });
++      }
++    });
++
++    test('requestPermission returns android settings and defaults for the other platform', async () => {
++      if (platform === 'android') {
++        mockNotifeeNativeModule.getNotificationSettings.mockResolvedValue({
++          authorizationStatus: AuthorizationStatus.AUTHORIZED,
++          android: { alarm: 1 },
++        });
++        expect(await apiModule.requestPermission()).toEqual({
++          authorizationStatus: AuthorizationStatus.AUTHORIZED,
++          android: { alarm: 1 },
++          ios: iosDefaults(AuthorizationStatus.AUTHORIZED),
++        });
++        expect(mockNotifeeNativeModule.requestPermission).not.toBeCalled();
++      } else {
++        mockNotifeeNativeModule.requestPermission.mockResolvedValue({
++          authorizationStatus: AuthorizationStatus.PROVISIONAL,
++          ios: nativeIOSSettings(AuthorizationStatus.PROVISIONAL),
++        });
++        expect(await apiModule.requestPermission({ provisional: true })).toEqual({
++          authorizationStatus: AuthorizationStatus.PROVISIONAL,
++          android: { alarm: 1 },
++          ios: nativeIOSSettings(AuthorizationStatus.PROVISIONAL),
++        });
++        expect(mockNotifeeNativeModule.requestPermission).toBeCalledTimes(1);
++      }
+     });
+   });
+ });
++
++it('@canary words@', async () => {
++  // a short input first
++  await apiModule.getNotificationSettings().catch(() => undefined);
++  throw new Error();
++});
+diff --git a/tests_react_native/__tests__/openAlarmPermissionSettings.test.ts b/tests_react_native/__tests__/openAlarmPermissionSettings.test.ts
+new file mode 100644
+index 00000000..2c2b277f
+--- /dev/null
++++ b/tests_react_native/__tests__/openAlarmPermissionSettings.test.ts
+@@ -0,0 +1,48 @@
++// @ts-ignore
++import NotifeeApiModule from '@notifee/react-native/src/NotifeeApiModule';
++import Notifee from '@notifee/react-native';
++import {
++  /* @ts-ignore */
++  mockNotifeeNativeModule,
++} from '@notifee/react-native/src/NotifeeNativeModule';
++import { AndroidNotificationSetting } from '@notifee/react-native/src/types/NotificationAndroid';
++import { setPlatform } from './testSetup';
++
++jest.mock('@notifee/react-native/src/NotifeeNativeModule');
++
++// The platform under test comes from the environment: the same suite runs once for 'ios' and once for 'android'.
++const platform = process.env.DRAFTVM_PLATFORM as string;
++if (platform !== 'ios' && platform !== 'android') {
++  throw new Error(`DRAFTVM_PLATFORM must be 'ios' or 'android', got '${platform}'`);
++}
++
++const apiModule = new NotifeeApiModule({
++  version: Notifee.SDK_VERSION,
++  nativeModuleName: 'NotifeeApiModule',
++  nativeEvents: [],
++});
++
++describe('Android alarm permission', () => {
++  beforeEach(() => {
++    jest.clearAllMocks();
++    setPlatform(platform);
++  });
++
++  test('AndroidNotificationSetting has the documented values', () => {
++    expect(AndroidNotificationSetting.NOT_SUPPORTED).toBe(-1);
++    expect(AndroidNotificationSetting.DISABLED).toBe(0);
++    expect(AndroidNotificationSetting.ENABLED).toBe(1);
++  });
++
++  test('openAlarmPermissionSettings opens the system screen only on Android', async () => {
++    mockNotifeeNativeModule.openAlarmPermissionSettings = jest.fn().mockResolvedValue(undefined);
++
++    await expect(apiModule.openAlarmPermissionSettings()).resolves.toBeUndefined();
++
++    if (platform === 'android') {
++      expect(mockNotifeeNativeModule.openAlarmPermissionSettings).toBeCalledTimes(1);
++    } else {
++      expect(mockNotifeeNativeModule.openAlarmPermissionSettings).not.toBeCalled();
++    }
++  });
++});

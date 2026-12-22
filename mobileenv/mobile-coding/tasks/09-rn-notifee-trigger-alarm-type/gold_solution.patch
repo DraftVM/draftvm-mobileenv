@@ -1,0 +1,77 @@
+diff --git a/packages/react-native/src/types/Trigger.ts b/packages/react-native/src/types/Trigger.ts
+index 6c0760aa..e3865385 100644
+--- a/packages/react-native/src/types/Trigger.ts
++++ b/packages/react-native/src/types/Trigger.ts
+@@ -34,6 +34,19 @@ export interface TimestampTrigger {
+   alarmManager?: boolean | TimestampTriggerAlarmManager | undefined;
+ }
+ 
++/**
++ * An interface representing the different alarm types which can be used with `TimestampTrigger.alarmManager.type`.
++ *
++ * View the [Triggers](/react-native/docs/triggers) documentation to learn more.
++ */
++export enum AlarmType {
++  SET,
++  SET_AND_ALLOW_WHILE_IDLE,
++  SET_EXACT,
++  SET_EXACT_AND_ALLOW_WHILE_IDLE,
++  SET_ALARM_CLOCK,
++}
++
+ /**
+  * Interface to specify additional options for the AlarmManager which can be used with `TimestampTrigger.alarmManager`.
+  *
+@@ -43,11 +56,17 @@ export interface TimestampTrigger {
+  */
+ export interface TimestampTriggerAlarmManager {
+   /**
++   * @deprecated use `type` instead
++   * -----
++   *
+    * Sets whether your trigger notification should be displayed even when the system is in low-power idle modes.
+    *
+    * Defaults to `false`.
+    */
+   allowWhileIdle?: boolean;
++
++  /** The type of alarm set by alarm manager of android */
++  type?: AlarmType;
+ }
+ 
+ /**
+diff --git a/packages/react-native/src/validators/validateTrigger.ts b/packages/react-native/src/validators/validateTrigger.ts
+index 95c543b3..2a19a258 100644
+--- a/packages/react-native/src/validators/validateTrigger.ts
++++ b/packages/react-native/src/validators/validateTrigger.ts
+@@ -18,6 +18,7 @@ import {
+   IntervalTrigger,
+   TriggerType,
+   TimestampTriggerAlarmManager,
++  AlarmType,
+ } from '../types/Trigger';
+ 
+ const MINIMUM_INTERVAL = 15;
+@@ -96,13 +97,20 @@ function validateTimestampAlarmManager(
+   alarmManager?: TimestampTriggerAlarmManager,
+ ): TimestampTriggerAlarmManager {
+   const out: TimestampTriggerAlarmManager = {
+-    allowWhileIdle: false,
++    type: AlarmType.SET_EXACT,
+   };
+   if (!alarmManager) {
+     return out;
+   }
+   if (isBoolean(alarmManager.allowWhileIdle) && alarmManager.allowWhileIdle) {
+-    out.allowWhileIdle = true;
++    out.type = AlarmType.SET_EXACT_AND_ALLOW_WHILE_IDLE;
++  }
++
++  if (objectHasProperty(alarmManager, 'type') && !isUndefined(alarmManager.type)) {
++    if (!isValidEnum(alarmManager.type, AlarmType)) {
++      throw new Error("'alarmManager.type' expected a AlarmType value.");
++    }
++    out.type = alarmManager.type;
+   }
+ 
+   return out;

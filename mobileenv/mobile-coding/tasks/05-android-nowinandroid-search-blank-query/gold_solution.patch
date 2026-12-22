@@ -1,0 +1,41 @@
+diff --git a/feature/search/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/search/SearchScreen.kt b/feature/search/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/search/SearchScreen.kt
+index ff91941a8..b617f98a9 100644
+--- a/feature/search/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/search/SearchScreen.kt
++++ b/feature/search/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/search/SearchScreen.kt
+@@ -522,6 +522,7 @@ private fun SearchTextField(
+             .focusRequester(focusRequester)
+             .onKeyEvent {
+                 if (it.key == Key.Enter) {
++                    if (searchQuery.isBlank()) return@onKeyEvent false
+                     onSearchExplicitlyTriggered()
+                     true
+                 } else {
+@@ -536,6 +537,7 @@ private fun SearchTextField(
+         ),
+         keyboardActions = KeyboardActions(
+             onSearch = {
++                if (searchQuery.isBlank()) return@KeyboardActions
+                 onSearchExplicitlyTriggered()
+             },
+         ),
+diff --git a/feature/search/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/search/SearchViewModel.kt b/feature/search/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/search/SearchViewModel.kt
+index 6c2af240c..36947880e 100644
+--- a/feature/search/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/search/SearchViewModel.kt
++++ b/feature/search/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/search/SearchViewModel.kt
+@@ -59,7 +59,7 @@ class SearchViewModel @Inject constructor(
+                     flowOf(SearchResultUiState.SearchNotReady)
+                 } else {
+                     searchQuery.flatMapLatest { query ->
+-                        if (query.length < SEARCH_QUERY_MIN_LENGTH) {
++                        if (query.trim().length < SEARCH_QUERY_MIN_LENGTH) {
+                             flowOf(SearchResultUiState.EmptyQuery)
+                         } else {
+                             getSearchContentsUseCase(query)
+@@ -102,6 +102,7 @@ class SearchViewModel @Inject constructor(
+      * search query in the search text field, defining this method.
+      */
+     fun onSearchTriggered(query: String) {
++        if (query.isBlank()) return
+         viewModelScope.launch {
+             recentSearchRepository.insertOrReplaceRecentSearch(searchQuery = query)
+         }

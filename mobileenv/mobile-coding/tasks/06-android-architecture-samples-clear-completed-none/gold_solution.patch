@@ -1,0 +1,15 @@
+diff --git a/app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt b/app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt
+index f95b2d27..b4b373b1 100644
+--- a/app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt
++++ b/app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt
+@@ -105,6 +105,10 @@ class TasksViewModel @Inject constructor(
+ 
+     fun clearCompletedTasks() {
+         viewModelScope.launch {
++            if (taskRepository.getTasks().none { it.isCompleted }) {
++                showSnackbarMessage(R.string.no_tasks_completed)
++                return@launch
++            }
+             taskRepository.clearCompletedTasks()
+             showSnackbarMessage(R.string.completed_tasks_cleared)
+             refresh()

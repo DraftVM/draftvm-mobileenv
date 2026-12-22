@@ -1,0 +1,35 @@
+# Prime Intellect verifiers (0.5.x, the v1 API) on DraftVM's mobile coding tasks: an open model writes the patch, the
+# machine that runs openenv_server.py builds and tests it, and the reward is the hidden tests'. From mobileenv/, with verifiers installed:
+#
+#   DRAFTVM_RL_VERIFY_URL=http://127.0.0.1:8000 DRAFTVM_RL_PLATFORMS=ios PYTHONPATH=. \
+#     vf-run @ configs/prime_mobile_env.toml             # add --dry-run to check the config and run nothing
+#
+# DRAFTVM_RL_VERIFY_URL is openenv_server.py's, on this machine or through its https front (README.md).
+
+model = "Qwen/Qwen3-VL-8B-Instruct"
+num_rollouts = 4        # episodes a task
+max_concurrent = 2      # at most the server's --slots, or a rollout waits for one
+output_dir = "outputs"
+
+[client]                # any OpenAI-compatible endpoint: vLLM or SGLang on the training node
+base_url = "http://127.0.0.1:8001/v1"
+api_key_var = "VLM_API_KEY"
+
+[sampling]
+temperature = 0.7
+max_tokens = 4096
+
+[select]
+limit = 10
+
+[env.taskset]
+id = "verifiers_adapter"    # this folder's module: MobileCodingTaskset
+
+[env.agent.harness]
+id = "null"                 # a chat reply with a diff in it, no tools
+
+[env.agent.runtime]
+type = "subprocess"         # the harness runs here; the default is a Prime sandbox, which needs a Prime account
+
+[env.agent.timeout]
+scoring = 3600              # a cold slot's first build and test run

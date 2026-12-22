@@ -1,0 +1,33 @@
+schema: draftvm.rl.task.v1
+id: 07-android-nowinandroid-search-no-loading-flicker
+title: Stop search results flickering to Loading on every query change
+platforms: [android]
+difficulty: medium
+timeout_s: 2400
+license: Apache-2.0
+repo:
+  url: https://github.com/android/nowinandroid
+  commit: 19f6f9e09ac387a8456ff59102b9666a7a7ac9e3
+  license_file: LICENSE
+upstream:
+  commit: aa15e65a7764348ddf745e013308727c25eb78b5
+  url: https://github.com/android/nowinandroid/commit/aa15e65a7764348ddf745e013308727c25eb78b5
+tests:
+  fail_to_pass:
+    - com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest/searchQueryChange_doesNotShowLoadingWhileResultsArePending
+    - com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest/searchFailure_showsLoadFailedWithoutLoading
+  pass_to_pass:
+    - com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest/stateIsInitiallyLoading
+    - com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest/stateIsEmptyQuery_withEmptySearchQuery
+    - com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest/emptyResultIsReturned_withNotMatchingQuery
+    - com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest/recentSearches_verifyUiStateIsSuccess
+    - com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest/searchNotReady_withNoFtsTableEntity
+  canary:
+    - "com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest/@canary@"
+allow_paths: ["feature/search/src/main/*", "core/domain/src/main/*", "core/data/src/main/*"]
+verify:
+  android:
+    build: [./gradlew, --console=plain, ":feature:search:compileDemoDebugKotlin"]
+    test: [./gradlew, --console=plain, ":feature:search:testDemoDebugUnitTest", --tests, com.google.samples.apps.nowinandroid.feature.search.SearchViewModelTest, --rerun]
+    report: junit
+    report_path: feature/search/build/test-results/testDemoDebugUnitTest/*.xml
