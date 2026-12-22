@@ -1,10 +1,11 @@
 # mobile-coding
 
-Ten verifiable mobile coding tasks for RL environments: four in Swift, graded on an iOS Simulator; three in
-Kotlin, graded by Gradle's unit tests; and three in React Native's TypeScript layer, graded for iOS and for Android. Nine
-are fixes that really landed in an Apache-2.0 repository, pinned to the commit before; 06 was written for this suite on
-one of those repositories. The hidden tests fail before the fix and pass with it. The layout follows Hugging Face's FineEnvs (a manifest, a prompt and patches per task), and
-`mobileenv/verifier.py` grades it with no model in the loop.
+Ten verifiable mobile coding tasks for RL environments: four in Swift, graded on an iOS Simulator; three in Kotlin,
+graded by Gradle's unit tests; and three in React Native's TypeScript layer, graded for iOS and for Android. Nine are
+changes that were merged into an Apache-2.0 repository (six bug fixes, and three small features in 08 to 10), pinned
+to the commit before; 06 was written for this suite on one of those repositories. The hidden tests fail before the fix
+and pass with it. Each task is a manifest, a prompt and two patches, and `mobileenv/verifier.py` grades it with no
+model in the loop.
 
 The task files are Apache-2.0 ([LICENSE](LICENSE)). The tests and fixes in each task's patches are based on the repository
 it names, under that repository's licence, recorded in its `task.yaml`.
@@ -38,7 +39,7 @@ tasks/<id>/gold_solution.patch  the reference fix; touches no test and no build 
 
 The grader is `verifier.py`, one folder up; from there, with Python 3.11 or newer and `pip install -r
 requirements.txt`, and the platform's toolchain on the host (Xcode for iOS, a JDK and the Android SDK for Android,
-Node with Corepack for React Native):
+Node 22 or 24 with Corepack for React Native):
 
 ```sh
 python3 verifier.py check-tasks mobile-coding/tasks          # every manifest, offline
