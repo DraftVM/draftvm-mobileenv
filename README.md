@@ -96,7 +96,7 @@ await env.close()
 - **Reward:** the share of your accessibility checks that hold on the screen. A crashed app scores 0.0, but an iOS app that crashes after its launch can read as in the background. So give each task at least one check for something that must be on the screen.
 - **Actions:** `tap`, `swipe`, `type`, `key`, `button`, `open_url`, `launch`, `terminate`, `wait`, `set_text`, `scroll_to`. Points are pixels of the last screenshot.
 - **Results:** Gymnasium's five values. It is not a `gymnasium.Env` subclass.
-- **Access:** set `DRAFTVM_API_URL` and `DRAFTVM_API_TOKEN`. To get them, [write to us](mailto:hello@draftvm.com?subject=MobileEnv). Android devices are not available through the API yet.
+- **Access:** set `DRAFTVM_API_URL` and `DRAFTVM_API_TOKEN`. To get them, [write to us](https://draftvm.com/#ask-mobileenv). Android devices are not available through the API yet.
 - **Tested so far** against a mock of the API. We have no published run against the live one.
 
 For RL, the devices run on Macs you own. We help you set that up.
@@ -108,7 +108,7 @@ One machine is enough to try the tasks. A training run needs many graders side b
 - **Android and React Native:** we plan to host the grader for you on Linux machines used only by you. It isn't available yet. The `verifiers` adapter already sends patches to a web address, so moving to it would mean changing `DRAFTVM_RL_VERIFY_URL`.
 - **iOS:** we set DraftVM up on your own Macs, with live simulators your agent can control and you can watch.
 
-[Write to us](mailto:hello@draftvm.com?subject=MobileEnv%20at%20scale) for early access.
+[Write to us](https://draftvm.com/#ask-mobileenv) for early access.
 
 ## What we measured
 
